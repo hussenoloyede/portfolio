@@ -1,0 +1,276 @@
+/* Styles for Skills.tsx only: the periodic table. */
+
+.intro {
+  max-width: 44ch;
+  margin-bottom: 28px;
+  color: var(--mute);
+  line-height: 1.5;
+}
+
+/* ---- the six shades, darkest first ----
+   Both the tiles and the little squares in the chips read these two
+   variables, so a family has the same shade in both places. */
+.tile[data-shade="0"],
+.swatch[data-shade="0"] {
+  --bg: var(--ink);
+  --fg: #fff;
+}
+
+.tile[data-shade="1"],
+.swatch[data-shade="1"] {
+  --bg: #34332f;
+  --fg: #fff;
+}
+
+.tile[data-shade="2"],
+.swatch[data-shade="2"] {
+  --bg: #6a6862;
+  --fg: #fff;
+}
+
+.tile[data-shade="3"],
+.swatch[data-shade="3"] {
+  --bg: #b7b2aa;
+  --fg: var(--ink);
+}
+
+.tile[data-shade="4"],
+.swatch[data-shade="4"] {
+  --bg: #dedad2;
+  --fg: var(--ink);
+}
+
+/* Shade 5 and beyond: no fill, only a hairline. */
+.tile,
+.swatch {
+  --bg: transparent;
+  --fg: var(--ink);
+}
+
+/* ---- family chips ---- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 1;
+  background: var(--soft);
+  cursor: pointer;
+  transition:
+    background-color 0.4s var(--ease),
+    color 0.4s var(--ease);
+}
+
+.chip:hover {
+  background: #dedad2;
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.chip[aria-pressed="true"] .swatch {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+/* ---- table on the left, logo panel on the right ---- */
+
+.layout {
+  display: grid;
+  gap: 28px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 760px) {
+  .grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+    gap: 40px;
+  }
+}
+
+/* The diagonal wave. Before the grid is on screen the tiles are hidden.
+   When RevealObserver adds "is-in", each tile plays tileIn after its own
+   delay. "backwards" holds the starting frame during the delay only, so
+   once the animation ends the hover and dim styles below take over.
+   :global() refers to a class that is not scoped to this file. */
+:global(.reveal-ready) .grid:not(:global(.is-in)) li {
+  opacity: 0;
+}
+
+.grid:global(.is-in) li {
+  animation: tileIn 0.7s var(--ease) backwards;
+  animation-delay: calc(var(--d) * 40ms);
+}
+
+@keyframes tileIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.94);
+  }
+}
+
+/* ---- one tile ---- */
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 10px 12px;
+  border-radius: 16px;
+  text-align: left;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+  transition:
+    transform 0.5s var(--ease),
+    opacity 0.5s var(--ease),
+    box-shadow 0.5s var(--ease);
+}
+
+.tile[data-dim="true"] {
+  opacity: 0.16;
+}
+
+.tile:hover,
+.tile:focus-visible,
+.tile[data-active="true"] {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 16px 30px -16px rgba(13, 13, 13, 0.45);
+}
+
+.number {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  opacity: 0.6;
+}
+
+.symbol {
+  font-size: clamp(22px, 2.3vw, 32px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.name {
+  /* Exactly two lines tall, so every symbol sits at the same height. A longer
+     name is cut with "…"; the full name is in the logo panel and the label. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: 2.4em;
+  font-size: 10px;
+  line-height: 1.2;
+  opacity: 0.75;
+}
+
+/* ---- the logo panel ---- */
+
+.inspector {
+  display: grid;
+  place-items: center;
+  min-height: 340px;
+  padding: 28px;
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  text-align: center;
+}
+
+@media (min-width: 1024px) {
+  .inspector {
+    position: sticky; /* stays in view while the table scrolls past */
+    top: 104px;
+  }
+}
+
+.hint {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  max-width: 18ch;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--mute);
+}
+
+.detail {
+  display: grid;
+  justify-items: center;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 150px;
+  margin-bottom: 20px;
+  color: var(--ink-2);
+  animation: pop 0.6s var(--ease) both;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+.detailName {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.detailFamily {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.usedIn {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--mute);
+}

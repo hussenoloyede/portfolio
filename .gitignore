@@ -1,0 +1,33 @@
+# Secrets. Never commit these. (.env.example is the one exception: it lists names only.)
+.env*
+!.env.example
+
+# Source material: my photo, LinkedIn export, résumé, the guide PDF and the raw intro video
+/inputs/
+
+# Files uploaded through the admin panel while working on my PC
+/.data/
+
+# dependencies
+/node_modules
+
+# next.js build output
+/.next/
+/out/
+/build
+
+# testing
+/coverage
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# misc
+.DS_Store
+Thumbs.db
+*.pem
+npm-debug.log*

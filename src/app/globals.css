@@ -1,0 +1,248 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Design tokens (section 2 of the guide).
+   Every colour, the easing curve and the page gutter live here.
+   Components use var(--ink) and friends, never a raw hex value.
+   ------------------------------------------------------------------ */
+:root {
+  --paper: #f4f2ee; /* page background, warm off-white */
+  --card: #ffffff;
+  --ink: #0d0d0d; /* text, buttons, active states */
+  --ink-2: #3a3a3a;
+  --mute: #6a6862; /* secondary text. The guide's #77756f fails WCAG contrast on paper, so this is one step darker */
+  --faint: #a9a6a0; /* decoration only, never body text */
+  --line: rgba(13, 13, 13, 0.1);
+  --soft: #e9e6e0;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1); /* used for every transition */
+  --gutter: clamp(18px, 4vw, 64px);
+}
+
+/* Tells Tailwind about the tokens, so classes like bg-paper, text-mute and
+   font-serif exist. "inline" means the class uses the CSS variable directly. */
+@theme inline {
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-mute: var(--mute);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-soft: var(--soft);
+  --font-sans: var(--font-inter-tight), system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    scroll-padding-top: 88px; /* anchor links stop below the floating nav */
+  }
+
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  /* Content column: at most 1320px wide, with the gutter on both sides. */
+  .wrap {
+    width: 100%;
+    max-width: calc(1320px + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .section {
+    --section-pad: clamp(96px, 14vh, 160px);
+    padding-block: var(--section-pad);
+  }
+
+  /* Small label above each heading: "03 — Selected work". */
+  .tag {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+
+  .tag-rule {
+    width: 36px;
+    height: 1px;
+    background: var(--faint);
+  }
+
+  /* Big headings: bold Inter Tight, tight tracking, line-height 1. */
+  .display {
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    font-size: clamp(40px, 6.4vw, 96px);
+  }
+
+  /* A highlighted word in a heading: white text on a block of ink.
+     The block is a background image, so its width can be animated
+     (see "Reveal on scroll" below). */
+  .mark {
+    display: inline-block;
+    padding: 0.02em 0.14em 0.07em;
+    border-radius: 0.1em;
+    color: #fff;
+    background: linear-gradient(var(--ink), var(--ink)) no-repeat left center / 100% 100%;
+    transition:
+      background-size 0.9s var(--ease) 0.45s,
+      color 0.4s var(--ease) 0.6s;
+  }
+
+  /* Selecting the word would be invisible (ink on ink), so flip it. */
+  .mark::selection {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      transform 0.4s var(--ease),
+      background-color 0.4s var(--ease),
+      color 0.4s var(--ease),
+      box-shadow 0.4s var(--ease);
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: var(--ink-2);
+    box-shadow: 0 12px 28px -12px rgba(13, 13, 13, 0.5);
+  }
+
+  .btn-secondary {
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .btn-secondary:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 26px;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    box-shadow: inset 0 0 0 1px var(--line);
+    background: var(--card);
+  }
+
+  /* Honest "nothing here yet" box for sections with no entries. */
+  .empty {
+    padding: 28px;
+    border-radius: 26px;
+    border: 1px dashed var(--faint);
+    color: var(--mute);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Reveal on scroll.
+   RevealObserver.tsx adds "reveal-ready" to <html> when it starts, and
+   "is-in" to each .rv / .rv-mask element the first time it is on screen.
+   Without JavaScript nothing is hidden, so the page still reads.
+   --i staggers neighbours: style={{ "--i": 2 }} waits 2 x 80ms.
+   ------------------------------------------------------------------ */
+.reveal-ready .rv {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.9s var(--ease),
+    transform 0.9s var(--ease);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+
+.reveal-ready .rv.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.rv-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em; /* room for descenders like "g" and "y" */
+  padding-top: 0.04em; /* room for the top edge of a .mark block */
+  margin-top: -0.04em;
+}
+
+.rv-mask > span {
+  display: block;
+}
+
+.reveal-ready .rv-mask > span {
+  transform: translateY(110%);
+  transition: transform 1s var(--ease);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+
+.reveal-ready .rv-mask.is-in > span {
+  transform: none;
+}
+
+/* Before its heading is revealed, a .mark has no block and dark text.
+   When "is-in" arrives the block wipes in from the left and the text
+   turns white (the transition is on .mark itself). */
+.reveal-ready .rv-mask:not(.is-in) .mark {
+  background-size: 0% 100%;
+  color: var(--ink);
+}
+
+/* People who ask their device for less motion get none of the above. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}

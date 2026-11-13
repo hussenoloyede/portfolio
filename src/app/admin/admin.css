@@ -1,0 +1,458 @@
+/* Styles for the admin panel only. Plain and readable: no animations.
+   It reuses the site's colour variables from globals.css. */
+
+.admin {
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.admin a {
+  text-underline-offset: 3px;
+}
+
+/* ---- sidebar + main ---- */
+
+.a-shell {
+  display: grid;
+  min-height: 100svh;
+}
+
+.a-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  padding: 14px 18px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+
+.a-brand {
+  margin-right: 12px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.a-side a,
+.a-linkbutton {
+  padding: 7px 11px;
+  border-radius: 9px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.a-side a:hover,
+.a-linkbutton:hover {
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.a-main {
+  width: 100%;
+  max-width: 920px;
+  padding: 28px 18px 80px;
+}
+
+@media (min-width: 860px) {
+  .a-shell {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .a-side {
+    position: sticky;
+    top: 0;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    height: 100svh;
+    padding: 22px 14px;
+    border-right: 1px solid var(--line);
+    border-bottom: 0;
+  }
+
+  .a-brand {
+    margin: 0 0 14px 11px;
+  }
+
+  .a-side .a-push {
+    margin-top: auto;
+  }
+
+  .a-main {
+    padding: 40px 44px 96px;
+  }
+}
+
+/* ---- headings and text ---- */
+
+.a-title {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.a-lead {
+  margin-top: 6px;
+  max-width: 62ch;
+  color: var(--mute);
+}
+
+.a-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.a-section {
+  margin-top: 30px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.a-note {
+  font-size: 13px;
+  color: var(--mute);
+}
+
+/* ---- buttons ---- */
+
+.a-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 15px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.a-btn:hover {
+  background: var(--ink-2);
+}
+
+.a-btn[disabled] {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.a-btn-quiet {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.a-btn-quiet:hover {
+  background: var(--soft);
+}
+
+.a-btn-danger {
+  background: #8f1d1d;
+}
+
+.a-btn-danger:hover {
+  background: #6f1414;
+}
+
+.a-btn-small {
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+/* ---- form fields ---- */
+
+.a-form {
+  display: grid;
+  gap: 18px;
+}
+
+.a-row {
+  display: grid;
+  gap: 18px;
+  /* Fields in a row keep their own height when a neighbour has a hint line. */
+  align-items: start;
+}
+
+@media (min-width: 640px) {
+  .a-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .a-row-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.a-field {
+  display: grid;
+  gap: 6px;
+}
+
+.a-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.a-hint {
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.a-error {
+  font-size: 13px;
+  font-weight: 500;
+  color: #8f1d1d;
+}
+
+.a-input,
+.a-textarea,
+.a-select {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px rgba(13, 13, 13, 0.22);
+  font: inherit;
+}
+
+.a-textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.a-input[aria-invalid="true"],
+.a-textarea[aria-invalid="true"],
+.a-select[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 2px #8f1d1d;
+}
+
+.a-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.a-check input {
+  width: 16px;
+  height: 16px;
+}
+
+.a-banner {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f6e4e4;
+  color: #6f1414;
+  font-size: 14px;
+}
+
+.a-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* ---- lists ---- */
+
+.a-list {
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+
+.a-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.a-item:last-child {
+  border-bottom: 0;
+}
+
+.a-item[data-hidden="true"] .a-item-text {
+  opacity: 0.5;
+}
+
+.a-item-text {
+  flex: 1;
+  min-width: 180px;
+}
+
+.a-item-title {
+  font-weight: 600;
+}
+
+.a-item-sub {
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.a-item-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.a-thumb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.a-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.a-empty {
+  padding: 22px;
+  border-radius: 14px;
+  border: 1px dashed var(--faint);
+  color: var(--mute);
+}
+
+/* ---- dashboard cards ---- */
+
+.a-cards {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+
+.a-card {
+  display: block;
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.a-card:hover {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.a-card-count {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+/* ---- pickers ---- */
+
+.a-picker {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.a-results {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+}
+
+.a-result {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 12px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.a-result:hover,
+.a-result[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.a-result img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.a-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.a-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.a-chip:has(input:checked) {
+  background: var(--ink);
+  color: #fff;
+}
+
+.a-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.a-chip:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.a-current {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  font-size: 13px;
+}
+
+.a-current img {
+  max-width: 120px;
+  max-height: 80px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  object-fit: contain;
+  background: var(--card);
+}

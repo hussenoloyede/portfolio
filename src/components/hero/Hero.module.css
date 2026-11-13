@@ -1,0 +1,243 @@
+/* Styles for Hero.tsx only. */
+
+.hero {
+  position: relative;
+  min-height: 100svh; /* svh = the screen height on phones with the address bar showing */
+  overflow: clip;
+}
+
+/* My first name, huge and faint, behind the figure. */
+.ghost {
+  position: absolute;
+  top: 13svh;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 23vw;
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(13, 13, 13, 0.055);
+  user-select: none;
+  animation: fade 1.6s var(--ease) both;
+}
+
+/* The video is blended with "multiply", so anything behind the white shirt
+   would show through it. This mask fades the word out in a band down the
+   middle, where the body stands, and back in on the other side.
+   --body is half the width of that band: the figure is 0.8 x its height
+   wide, and the shirt takes up about a third of that. */
+.ghost[data-behind-video="true"] {
+  --body: calc(min(96svh, 1040px) * 0.8 * 0.18);
+  mask-image: linear-gradient(
+    90deg,
+    #000 calc(50% - var(--body) - 48px),
+    transparent calc(50% - var(--body)),
+    transparent calc(50% + var(--body)),
+    #000 calc(50% + var(--body) + 48px)
+  );
+}
+
+/* The frame the video sits in. Same shape as the
+   video the guide's script produces (768 x 960). */
+.figure {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  height: min(96svh, 1040px);
+  aspect-ratio: 768 / 960;
+  animation: fade 1.2s var(--ease) 0.1s both;
+}
+
+/* "multiply" darkens the page by the video's colours. White changes
+   nothing, so the video's white backdrop vanishes and only the figure
+   shows. It sits on .figure, not on the <video>, because .figure has a
+   transform, and a transformed element blends as one unit. */
+.blend {
+  mix-blend-mode: multiply;
+}
+
+.video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The round voice button, top right under the navigation. */
+.sound {
+  position: absolute;
+  top: 92px;
+  right: var(--gutter);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    transform 0.4s var(--ease),
+    background-color 0.4s var(--ease);
+}
+
+.sound:hover {
+  transform: scale(1.06);
+  background: var(--ink-2);
+}
+
+/* A soft ring that pulses while the browser is holding the sound back. */
+.sound[data-waiting="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--ink);
+  animation: ping 1.8s var(--ease) infinite;
+}
+
+@keyframes ping {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+.placeholder {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.placeholder svg {
+  width: 100%;
+  height: 100%;
+  fill: var(--soft);
+}
+
+.shadow {
+  fill: rgba(13, 13, 13, 0.07);
+}
+
+.placeholderNote {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 200px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px dashed var(--faint);
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--mute);
+}
+
+.copy {
+  position: absolute;
+  left: var(--gutter);
+  bottom: clamp(32px, 7svh, 72px);
+  max-width: min(46vw, 640px);
+  animation: rise 1.1s var(--ease) 0.25s both;
+}
+
+.role {
+  margin-top: 14px;
+  font-size: clamp(40px, 5vw, 80px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+.dot {
+  color: var(--faint);
+}
+
+.tagline {
+  margin-top: 18px;
+  max-width: 34ch;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--mute);
+}
+
+.actions {
+  position: absolute;
+  right: var(--gutter);
+  bottom: clamp(32px, 7svh, 72px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  animation: rise 1.1s var(--ease) 0.4s both;
+}
+
+/* Phones: stack everything. Figure first, then the words, then the buttons. */
+@media (max-width: 759px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    padding-top: 72px;
+  }
+
+  .ghost {
+    top: 96px;
+    font-size: 25vw;
+  }
+
+  .ghost[data-behind-video="true"] {
+    --body: calc(62svh * 0.8 * 0.18); /* the figure is smaller on phones */
+  }
+
+  .figure {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    align-self: center;
+    height: 62svh;
+  }
+
+  .copy,
+  .actions {
+    position: static;
+    max-width: none;
+    padding-inline: var(--gutter);
+  }
+
+  .copy {
+    margin-top: 8px;
+  }
+
+  .actions {
+    justify-content: flex-start;
+    margin-top: 24px;
+    padding-bottom: 40px;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}

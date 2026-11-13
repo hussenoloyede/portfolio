@@ -1,0 +1,229 @@
+/* Styles for Experience.tsx only: the timeline. */
+
+.path {
+  --progress: 0; /* 0 to 1, written by useScrollProgress as the page scrolls */
+  --line-x: 7px; /* where the line sits; the middle on desktop */
+  position: relative;
+  display: grid;
+  gap: clamp(40px, 8vh, 96px);
+}
+
+/* The faint full-height track ... */
+.path::before,
+.path::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--line-x);
+}
+
+.path::before {
+  width: 1px;
+  background: var(--line);
+}
+
+/* ... and the ink line on top of it, stretched to the scroll progress.
+   scaleY(0.4) draws the top 40% of the line. */
+.path::after {
+  width: 2px;
+  margin-left: -0.5px;
+  background: var(--ink);
+  transform: scaleY(var(--progress));
+  transform-origin: top;
+}
+
+/* ---- one stop. Phones: dot on the left, year then card on the right ---- */
+
+.stop {
+  --year-size: clamp(52px, 15vw, 72px);
+  position: relative;
+  z-index: 1; /* dots sit above the line */
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  column-gap: 20px;
+  row-gap: 14px;
+}
+
+.dot {
+  grid-column: 1;
+  grid-row: 1;
+  width: 16px;
+  height: 16px;
+  /* lines the dot up with the middle of the year's digits */
+  margin-top: calc(var(--year-size) * 0.42 - 8px);
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 5px var(--paper); /* a gap in the line around the dot */
+}
+
+.year {
+  grid-column: 2;
+  font-size: var(--year-size);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+}
+
+.next {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--mute);
+}
+
+.card {
+  grid-column: 2;
+  width: 100%;
+  max-width: 540px;
+  padding: 24px 26px 26px;
+}
+
+.nextCard {
+  border-radius: 26px;
+  border: 1px dashed var(--faint);
+}
+
+.nextCard .title {
+  margin-bottom: 18px;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kind {
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: var(--soft);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.dates {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--mute);
+}
+
+.title {
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.place {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--mute);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.tags li {
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* ---- desktop: line in the middle, year and card on opposite sides ---- */
+
+@media (min-width: 900px) {
+  .path {
+    --line-x: 50%;
+  }
+
+  .stop {
+    --year-size: clamp(72px, 8vw, 116px);
+    grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr);
+    column-gap: clamp(24px, 3.5vw, 56px);
+  }
+
+  .dot {
+    grid-column: 2;
+  }
+
+  /* Odd stops: card on the left, year on the right. */
+  .card {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .year {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  /* Even stops: the other way round. */
+  .stop:nth-child(even) .card {
+    grid-column: 3;
+    justify-self: start;
+  }
+
+  .stop:nth-child(even) .year {
+    grid-column: 1;
+    text-align: right;
+  }
+}
+
+/* ---- arriving. RevealObserver adds "is-in" to a stop when it scrolls
+   into view. Until then the year is blurred, the card is shifted away
+   and the dot is shrunk to nothing. ---- */
+
+.year,
+.card,
+.dot {
+  transition:
+    opacity 1s var(--ease),
+    transform 1s var(--ease),
+    filter 1s var(--ease);
+}
+
+.card {
+  transition-delay: 0.12s;
+}
+
+:global(.reveal-ready) .stop:not(:global(.is-in)) .year {
+  opacity: 0;
+  filter: blur(14px);
+  transform: translateY(20px);
+}
+
+:global(.reveal-ready) .stop:not(:global(.is-in)) .card {
+  opacity: 0;
+  transform: translateY(28px); /* phones: rise, so nothing pokes past the screen edge */
+}
+
+:global(.reveal-ready) .stop:not(:global(.is-in)) .dot {
+  transform: scale(0);
+}
+
+/* Desktop: each card slides in from its own side of the line. */
+@media (min-width: 900px) {
+  :global(.reveal-ready) .stop:nth-child(odd):not(:global(.is-in)) .card {
+    transform: translateX(-36px);
+  }
+
+  :global(.reveal-ready) .stop:nth-child(even):not(:global(.is-in)) .card {
+    transform: translateX(36px);
+  }
+}

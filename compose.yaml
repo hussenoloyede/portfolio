@@ -1,0 +1,28 @@
+# A PostgreSQL database for working on this site on my own PC.
+# Start it:  docker compose up -d        Stop it:  docker compose down
+#
+# The password below is a throwaway for this local container only. The real
+# database (Neon, through Vercel) has its own connection string, which lives
+# in Vercel's settings and is never written in this repo.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: portfolio
+      POSTGRES_PASSWORD: local-only
+      POSTGRES_DB: portfolio
+    ports:
+      - "5433:5432" # 5433 on the PC, so it cannot clash with another PostgreSQL on 5432
+    volumes:
+      - portfolio-db:/var/lib/postgresql
+    # Comes back by itself whenever Docker Desktop starts.
+    restart: unless-stopped
+    # Lets "docker compose up --wait" know when the database accepts connections.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portfolio -d portfolio"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  portfolio-db:

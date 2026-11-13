@@ -1,0 +1,384 @@
+/* Styles for Work.tsx only: the expanding gallery. */
+
+.head {
+  display: grid;
+}
+
+.intro {
+  max-width: 30ch;
+  margin: -24px 0 40px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--mute);
+}
+
+/* =====================================================================
+   Phones and tablets first: a vertical accordion.
+   Each panel is a header row (the "spine") with its content underneath.
+   ===================================================================== */
+
+.gallery {
+  /* Width of a folded panel on desktop: 108px on wide screens, a little
+     less on narrow ones so the open panel keeps room for its picture. */
+  --spine: clamp(84px, 7.5vw, 108px);
+  --gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.panel {
+  position: relative;
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+  transition: box-shadow 0.8s var(--ease);
+}
+
+.panel[data-open="true"] {
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 40px 70px -50px rgba(13, 13, 13, 0.45);
+}
+
+/* Show a focus ring on the whole panel when its spine button has focus. */
+.panel:has(.spine:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.spine {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 18px 20px;
+  text-align: left;
+  cursor: pointer;
+  outline: none; /* the ring is drawn on the panel instead */
+}
+
+.spineNumber {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--mute);
+}
+
+.spineTitle {
+  flex: 1;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.plus {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  transition: transform 0.6s var(--ease);
+}
+
+.panel[data-open="true"] .plus {
+  transform: rotate(45deg); /* + turns into x */
+}
+
+/* Height animation without knowing the height: a one-row grid that grows
+   from 0fr (collapsed) to 1fr (as tall as its content). */
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.7s var(--ease);
+}
+
+.panel[data-open="true"] .reveal {
+  grid-template-rows: 1fr;
+}
+
+.body {
+  display: grid;
+  gap: 24px;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 20px;
+}
+
+.panel[data-open="true"] .body {
+  padding-bottom: 24px;
+}
+
+/* ---- inside an open panel ---- */
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+/* The kicker gives way first: it is cut with "…" before the status wraps. */
+.topRow > p {
+  min-width: 0;
+}
+
+.topRow > p > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status {
+  flex: none;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.status[data-status="Live"]::before {
+  background: var(--ink);
+}
+
+.title {
+  display: none; /* stacked layout: the header row already shows the title */
+  font-size: clamp(26px, 2.6vw, 36px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.description {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.note {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--mute);
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px;
+  margin-top: 18px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.features li {
+  position: relative;
+  padding-left: 14px;
+}
+
+.features li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 18px;
+}
+
+.tech li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1.2;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto; /* pushes the buttons to the bottom of the panel */
+  padding-top: 22px;
+}
+
+.visual {
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+}
+
+/* =====================================================================
+   Desktop: panels side by side. Folded panels are spines; the open one
+   takes all the remaining width.
+   ===================================================================== */
+
+@media (min-width: 1100px) {
+  .head {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+
+  .intro {
+    margin: 0 0 64px;
+    text-align: right;
+  }
+
+  .gallery {
+    flex-direction: row;
+    height: clamp(620px, 80svh, 680px);
+    /* Lets children measure the gallery's width with the "cqw" unit. */
+    container-type: inline-size;
+  }
+
+  /* flex: grow shrink basis. A folded panel does not grow and is one spine
+     wide. The open panel grows to fill the rest. Animating flex-grow from
+     0 to 1 is what makes the panel slide open. */
+  .panel {
+    flex: 0 0 var(--spine);
+    transition:
+      flex-grow 0.9s var(--ease),
+      box-shadow 0.8s var(--ease);
+  }
+
+  .panel[data-open="true"] {
+    flex-grow: 1;
+  }
+
+  /* The spine fills the folded panel: number on top, title turned on its
+     side in the middle, + at the bottom. */
+  .spine {
+    position: absolute;
+    inset: 0;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 22px 0;
+    transition: opacity 0.4s var(--ease);
+  }
+
+  .spineTitle {
+    flex: none;
+    font-size: 20px;
+    writing-mode: vertical-rl; /* text runs top to bottom ... */
+    transform: rotate(180deg); /* ... flipped, so it reads bottom to top */
+    white-space: nowrap;
+  }
+
+  .panel:hover .plus {
+    transform: rotate(90deg);
+  }
+
+  .title {
+    display: block;
+  }
+
+  .panel[data-open="true"] .spine {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* The content is laid out at the open panel's final width from the start,
+     so the text does not re-wrap while the panel slides. The panel's
+     overflow: hidden crops it until then.
+     Final width = the gallery's width minus the other panels' spines and gaps. */
+  .reveal {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(100cqw - (var(--n) - 1) * (var(--spine) + var(--gap)));
+    grid-template-rows: 1fr;
+    container: reveal / inline-size;
+    opacity: 0;
+    transition: opacity 0.25s var(--ease);
+  }
+
+  .panel[data-open="true"] .reveal {
+    opacity: 1;
+    transition: opacity 0.7s var(--ease) 0.25s;
+  }
+
+  .body,
+  .panel[data-open="true"] .body {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 32px;
+    height: 100%;
+    padding: 32px 32px 32px 36px;
+  }
+
+  .visual {
+    aspect-ratio: auto;
+    /* The picture wipes in from the left after the panel has opened. */
+    clip-path: inset(0 100% 0 0 round 22px);
+    transition: clip-path 0.3s var(--ease);
+  }
+
+  .panel[data-open="true"] .visual {
+    clip-path: inset(0 round 22px);
+    transition: clip-path 1s var(--ease) 0.35s;
+  }
+
+  /* When many panels leave the open one narrow, show less text so the
+     picture still fits: no note, and the first four features in one column. */
+  @container reveal (max-width: 760px) {
+    .note,
+    .features li:nth-child(n + 5) {
+      display: none;
+    }
+
+    .features {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Narrower still: drop the picture and give the text the whole panel. */
+  @container reveal (max-width: 560px) {
+    .body,
+    .panel[data-open="true"] .body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .visual {
+      display: none;
+    }
+  }
+}

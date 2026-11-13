@@ -1,0 +1,214 @@
+/* Styles for Navigation.tsx only. A ".module.css" file is scoped to the
+   component that imports it, like a component's styles in Angular. */
+
+.progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  z-index: 60;
+}
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px var(--gutter);
+  pointer-events: none; /* clicks pass through the empty middle of the bar */
+}
+
+.header > * {
+  pointer-events: auto;
+}
+
+/* ---- left: initials mark and name ---- */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  transition:
+    transform 0.9s var(--ease),
+    background-color 0.4s var(--ease),
+    color 0.4s var(--ease);
+}
+
+.brand:hover .mark {
+  transform: rotate(360deg);
+}
+
+.header[data-scrolled="true"] .mark {
+  background: var(--ink);
+  color: #fff;
+}
+
+.name {
+  transition:
+    opacity 0.4s var(--ease),
+    transform 0.4s var(--ease);
+}
+
+.header[data-scrolled="true"] .name {
+  opacity: 0;
+  transform: translateX(-6px);
+}
+
+/* ---- right: pill of links (desktop) ---- */
+
+.pill {
+  display: none;
+  padding: 4px;
+  border-radius: 999px;
+  transition:
+    background-color 0.4s var(--ease),
+    box-shadow 0.4s var(--ease);
+}
+
+.header[data-scrolled="true"] .pill,
+.header[data-scrolled="true"] .menuButton {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 10px 30px -18px rgba(13, 13, 13, 0.35);
+}
+
+.links {
+  position: relative;
+  display: flex;
+}
+
+.indicator {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  opacity: 0;
+  transition:
+    transform 0.5s var(--ease),
+    width 0.5s var(--ease),
+    opacity 0.3s var(--ease);
+}
+
+.link {
+  position: relative; /* sits above the indicator */
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--ink-2);
+  transition: color 0.3s var(--ease);
+}
+
+.link:hover {
+  color: var(--ink);
+}
+
+.link[aria-current="true"] {
+  color: #fff;
+}
+
+/* ---- right: Menu button (phones) ---- */
+
+.menuButton {
+  padding: 12px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+}
+
+/* ---- full-screen phone menu ---- */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40; /* under the header, so the Close button stays reachable */
+  display: grid;
+  align-items: center;
+  padding: 96px var(--gutter) 40px;
+  background: var(--paper);
+  overflow-y: auto;
+  clip-path: inset(0 0 100% 0); /* fully clipped from the bottom = hidden */
+  transition: clip-path 0.7s var(--ease);
+}
+
+.overlay[data-open="true"] {
+  clip-path: inset(0);
+}
+
+.overlay ol {
+  display: grid;
+  gap: 4px;
+}
+
+.overlay li {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.5s var(--ease),
+    transform 0.5s var(--ease);
+}
+
+.overlay[data-open="true"] li {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(120ms + var(--i) * 50ms);
+}
+
+.overlay a {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  font-size: clamp(32px, 9vw, 56px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
+.overlayIndex {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  color: var(--mute);
+}
+
+@media (min-width: 960px) {
+  .pill {
+    display: block;
+  }
+
+  .menuButton,
+  .overlay {
+    display: none;
+  }
+}
