@@ -1,6 +1,8 @@
 // Where uploaded files are kept.
 //
-//   On Vercel:  Vercel Blob (BLOB_READ_WRITE_TOKEN is set there).
+//   On Vercel:  Vercel Blob. Connecting a Blob store to the project sets
+//               BLOB_STORE_ID (newer stores) or BLOB_READ_WRITE_TOKEN (older
+//               ones), and the @vercel/blob package finds either by itself.
 //   On my PC:   the .data/uploads folder, served back by the route in
 //               src/app/uploads/[...path]/route.ts.
 //
@@ -16,7 +18,13 @@ import { del, put } from "@vercel/blob";
 export const LOCAL_UPLOAD_DIR = path.join(process.cwd(), ".data", "uploads");
 
 function usingBlob(): boolean {
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+  if (process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN) return true;
+  // Vercel's servers have no disk that keeps files, so the local fallback
+  // would lose every upload. Better to stop with a clear message.
+  if (process.env.VERCEL) {
+    throw new Error("No Blob store is connected to this Vercel project. Connect one under Storage, then redeploy.");
+  }
+  return false;
 }
 
 // folder groups files by what they are: "certificates", "screenshots" ...

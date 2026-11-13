@@ -31,10 +31,31 @@ const jetBrainsMono = localFont({
   display: "swap",
 });
 
+// The site's own address. Link previews (LinkedIn, WhatsApp…) need full URLs
+// for the share image, and metadataBase is what turns "/og.jpg" into one.
+// Vercel sets VERCEL_PROJECT_PRODUCTION_URL to the live domain, without https.
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
+
+const title = "Hussein Oloyede · Computer Science Student";
+const description =
+  "Portfolio of Hussein Oloyede, a computer science student who designs the screen, then builds everything behind it.";
+
 export const metadata: Metadata = {
-  title: "Hussein Oloyede · Computer Science Student",
-  description:
-    "Portfolio of Hussein Oloyede, a computer science student who designs the screen, then builds everything behind it.",
+  metadataBase: new URL(siteUrl),
+  title,
+  description,
+  // The picture and text shown when someone shares a link to the site.
+  // public/og.jpg is written by scripts/build-hero-assets.py.
+  openGraph: {
+    type: "website",
+    url: "/",
+    title,
+    description,
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Hussein Oloyede's 3D character on a white background" }],
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

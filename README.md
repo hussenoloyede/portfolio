@@ -2,7 +2,7 @@
 
 My personal portfolio site, built with Next.js. It follows a "talking-video portfolio" design: a hero with a short intro video, then one section each for about, skills, work, certifications, experience, achievements and contact.
 
-Status: in progress. The public page and the admin panel both work on my PC. Content lives in a PostgreSQL database and is edited at `/admin`, behind GitHub sign-in. Certifications, Achievements and Contact still use plain first-version layouts, and the site is not deployed yet. The list under "What comes next" says what is still to build.
+Status: in progress. The public page and the admin panel both work on my PC. Content lives in a PostgreSQL database and is edited at `/admin`, behind GitHub sign-in. Certifications, Achievements and Contact still use plain first-version layouts. The site deploys to Vercel from the `main` branch. The list under "What comes next" says what is still to build.
 
 ## Rules I hold the site to
 
@@ -36,6 +36,7 @@ Without a `DATABASE_URL` the public page still runs: it shows the starting conte
 | `npm run db:generate` | Writes a new SQL migration file after `src/db/schema.ts` changes |
 | `npm run db:migrate` | Applies the migration files in `drizzle/` to the database |
 | `npm run db:seed` | Adds the starting content and the logo library. It leaves existing content alone unless run with `-- --reset` |
+| `npm run db:deploy` | Run by Vercel before each build: migrations, then the seed. Does nothing outside a production build |
 
 ## Environment variables
 
@@ -47,7 +48,7 @@ Without a `DATABASE_URL` the public page still runs: it shows the starting conte
 | `AUTH_SECRET` | Random string that signs the session cookie. `npx auth secret` creates it |
 | `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` | From the GitHub OAuth app used for sign-in |
 | `ADMIN_GITHUB_ID` | My numeric GitHub user id. The only account allowed in |
-| `BLOB_READ_WRITE_TOKEN` | Vercel Blob storage. Empty on my PC, where uploads go to `.data/uploads` |
+| `BLOB_READ_WRITE_TOKEN` or `BLOB_STORE_ID` | Vercel Blob storage, set by Vercel when a store is connected. Empty on my PC, where uploads go to `.data/uploads` |
 
 ## Sections
 
@@ -93,6 +94,16 @@ The home page is prerendered and its database read is cached under the tag `cont
 - The type is decided from the file's first bytes, not from its name. A renamed `.exe` is refused (`src/lib/uploads.ts`).
 - File names are cleaned and given a random prefix. Files go to Vercel Blob on the live site and to `.data/uploads` on my PC (`src/lib/storage.ts`).
 
+## Deploying
+
+The site runs on Vercel, in the Singapore region (`sin1`, set in `vercel.json`). Every push to `main` deploys.
+
+- Database: Neon Postgres, added through Vercel's Storage tab. It sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
+- Files: a public Vercel Blob store, also from the Storage tab.
+- Sign-in: a separate GitHub OAuth app for the live address, with its own `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` and `AUTH_SECRET`, typed into Vercel's Environment Variables.
+- `vercel.json` sets the build command to `npm run db:deploy && npm run build`. `scripts/deploy-db.ts` applies new migrations and runs the seed on production builds only, so the live database never needs its address copied to my PC.
+- The live database starts with the content in `seed-data.ts`. What I enter in the admin on my PC stays in my local database.
+
 ## How the code is laid out
 
 | Path | Contents |
@@ -112,6 +123,7 @@ The home page is prerendered and its database read is cached under the tag `cont
 | `drizzle/` | SQL migration files generated from the schema |
 | `src/db/client.ts`, `src/db/queries.ts` | The database connection, and the one cached read the public page makes |
 | `scripts/seed.ts` | Fills an empty database with the starting content and the logo library |
+| `scripts/deploy-db.ts`, `vercel.json` | What Vercel runs before each build, and the Vercel settings kept in the repo |
 | `compose.yaml` | The local PostgreSQL container |
 | `src/lib/content.ts` | The TypeScript types for all content, `buildContent()` and `getContent()` |
 | `src/lib/seed-data.ts` | The starting content |
@@ -167,4 +179,3 @@ How the voice behaves: browsers block sound until a visitor interacts with the p
 1. The other full section components: ink-flood certifications list, pinned achievements gallery, contact
 2. Real screenshots for the work gallery, in place of the illustrative drawings
 3. Quality checks: accessibility, performance, phone layouts
-4. Deploy on Vercel, with Neon for the database and Vercel Blob for files
