@@ -25,7 +25,6 @@ export function Hero({ profile }: { profile: Profile }) {
       )}
 
       <div className={styles.copy}>
-        <p className="tag">{profile.name}</p>
         <h1 className={styles.role}>
           {profile.role}
           <span className={styles.dot}>.</span>
