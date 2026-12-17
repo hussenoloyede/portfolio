@@ -16,6 +16,7 @@ import { requireAdmin } from "@/lib/admin";
 
 const SECTIONS = [
   { href: "/admin", label: "Overview" },
+  { href: "/admin/messages", label: "Messages" },
   { href: "/admin/profile", label: "Profile and bio" },
   { href: "/admin/skills", label: "Skills" },
   { href: "/admin/projects", label: "Projects" },

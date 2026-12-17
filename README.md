@@ -2,7 +2,7 @@
 
 My personal portfolio site, built with Next.js. It follows a "talking-video portfolio" design: a hero with a short intro video, then one section each for about, skills, work, certifications, experience, achievements and contact.
 
-Status: in progress. The public page and the admin panel both work on my PC. Content lives in a PostgreSQL database and is edited at `/admin`, behind GitHub sign-in. Certifications, Achievements and Contact still use plain first-version layouts. The site deploys to Vercel from the `main` branch. The list under "What comes next" says what is still to build.
+Status: in progress. The public page and the admin panel both work on my PC. Content lives in a PostgreSQL database and is edited at `/admin`, behind GitHub sign-in. Certifications and Achievements still use plain first-version layouts. The site deploys to Vercel from the `main` branch. The list under "What comes next" says what is still to build.
 
 ## Rules I hold the site to
 
@@ -61,7 +61,7 @@ Without a `DATABASE_URL` the public page still runs: it shows the starting conte
 | 04 | Certifications | Certificates, each with its issuer, date, a link to the credential and the certificate file | Plain version. Empty state until I add entries |
 | 05 | Experience | Education and experience on one path. The line draws itself as the page scrolls, and it ends with what I am looking for next | Done |
 | 06 | Achievements | Proud moments: competitions, awards, events, each with an optional picture and certificate | Plain version. Empty state until I add entries |
-| 07 | Contact | LinkedIn and GitHub | Plain version |
+| 07 | Contact | LinkedIn and GitHub links, and a form that sends me a message. Without a database the form is left out | Done |
 
 ## The admin panel
 
@@ -69,6 +69,7 @@ Without a `DATABASE_URL` the public page still runs: it shows the starting conte
 
 | Page | What I can do there |
 | --- | --- |
+| Messages | Read what people sent through the contact form, reply by email, mark as read, delete |
 | Profile and bio | Name, role, tagline, bio, quick facts, GitHub and LinkedIn links, email and phone (each hidden unless I tick its box), résumé PDF, ID card photo and text |
 | Skills | Add, edit, reorder, hide, delete. A search box looks through about 3,700 brand logos and one click picks a logo. I can also upload my own image or use a line icon |
 | Projects | Title, description, features, tech stack (tick boxes of my skills), status, GitHub and live demo links, up to six screenshots |
@@ -81,12 +82,21 @@ Without a `DATABASE_URL` the public page still runs: it shows the starting conte
 Sign-in uses Auth.js (the `next-auth` package, version 5) with GitHub as the only provider.
 
 - `src/auth.ts` compares the numeric id of the GitHub account with `ADMIN_GITHUB_ID`. Any other account is refused before a session is created and sees "Not allowed".
-- Every admin page calls `requireAdmin()` and so does every Server Action, because a Server Action is a public HTTP endpoint and can be called without visiting the page.
+- Every admin page calls `requireAdmin()` and so does every Server Action except the contact form's, because a Server Action is a public HTTP endpoint and can be called without visiting the page.
 - To set it up: create an OAuth app at GitHub > Settings > Developer settings > OAuth Apps with the callback URL `http://localhost:3000/api/auth/callback/github`, then put its client id and secret in `.env.local`, run `npx auth secret`, and set `ADMIN_GITHUB_ID` to the `id` shown at `https://api.github.com/users/<username>`.
 
 ### How a save reaches the public page
 
 The home page is prerendered and its database read is cached under the tag `content` (`src/db/queries.ts`). Each save is a Server Action: it checks the session, validates the form with Zod, writes to the database, then calls `updateTag("content")`. The next request for the home page reads fresh data. No rebuild and no redeploy.
+
+### The contact form
+
+`src/app/contact-actions.ts` receives the form. It is the one Server Action open to everyone, so all it can do is add a row to the `messages` table.
+
+- Name, email and message are checked again on the server, with a length limit on each.
+- A hidden field catches simple spam bots: people never see it, and a message that fills it in is dropped.
+- At most 20 messages are accepted per hour, from everyone together, so a script can't fill the database. No visitor address is stored.
+- Messages are read at `/admin/messages`. No email is sent when one arrives.
 
 ### Uploads
 
@@ -135,7 +145,7 @@ The site runs on Vercel, in the Singapore region (`sin1`, set in `vercel.json`).
 | `src/lib/placeholders.ts` | Labelled dummy entries for layout checks on my own PC. They appear only when `SHOW_PLACEHOLDERS=1` is set, which never happens on the live site |
 | `src/fonts/` | The three fonts and their licence |
 
-Server and client components: most components render on the server and reach the browser as plain HTML. The ones that need the browser for state, hover or scroll (`Navigation`, `SmoothScroll`, `RevealObserver`, `HeroVideo`, `IdCard`, `Skills`, `Work`, `Experience`, and the admin forms) each start with `"use client"`.
+Server and client components: most components render on the server and reach the browser as plain HTML. The ones that need the browser for state, hover or scroll (`Navigation`, `SmoothScroll`, `RevealObserver`, `HeroVideo`, `IdCard`, `Skills`, `Work`, `Experience`, `ContactForm`, and the admin forms) each start with `"use client"`.
 
 The admin has its own stylesheet and its own components, so none of its code is sent to visitors of the public page.
 
@@ -176,6 +186,6 @@ How the voice behaves: browsers block sound until a visitor interacts with the p
 
 ## What comes next
 
-1. The other full section components: ink-flood certifications list, pinned achievements gallery, contact
+1. The other full section components: ink-flood certifications list, pinned achievements gallery
 2. Real screenshots for the work gallery, in place of the illustrative drawings
 3. Quality checks: accessibility, performance, phone layouts

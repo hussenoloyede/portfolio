@@ -8,7 +8,7 @@
 // After changing this file run:  npm run db:generate   (writes a new SQL file)
 //                                npm run db:migrate    (applies it)
 
-import { boolean, integer, jsonb, pgTable, serial, text } from "drizzle-orm/pg-core";
+import { boolean, integer, jsonb, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
 import type { QuickFact } from "@/lib/content";
 
 // One row only (id = 1): everything about me.
@@ -107,6 +107,18 @@ export const achievements = pgTable("achievements", {
   fileUrl: text("file_url"),
   position: integer("position").notNull(),
   visible: boolean("visible").notNull().default(true),
+});
+
+// What visitors send through the contact form. Private: only the admin panel
+// reads this table, and it is not part of the cached public content.
+export const messages = pgTable("messages", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  message: text("message").notNull(),
+  // withTimezone stores one exact moment; the admin page shows it in Malaysian time.
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  readAt: timestamp("read_at", { withTimezone: true }), // empty until I mark it as read
 });
 
 // A searchable library of brand logos (about 3,800), filled once by the seed

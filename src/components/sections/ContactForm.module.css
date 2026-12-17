@@ -1,0 +1,91 @@
+/* Styles for ContactForm.tsx only. */
+
+.form {
+  display: grid;
+  gap: 20px;
+  padding: clamp(22px, 3vw, 36px);
+}
+
+/* Name and email: side by side once there is room. */
+.pair {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--card);
+  /* Dark enough (3:1 on white) to see where the field is. */
+  box-shadow: inset 0 0 0 1px rgba(13, 13, 13, 0.48);
+  font: inherit;
+  font-size: 16px; /* below 16px, iPhones zoom the page when a field is tapped */
+  line-height: 1.5;
+  transition: box-shadow 0.4s var(--ease);
+}
+
+.input:hover,
+.input:focus {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+textarea.input {
+  min-height: 140px;
+  resize: vertical;
+}
+
+/* The site has no accent colour, but an error has to stand out.
+   This is the same red the admin panel uses. */
+.input[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 2px #8f1d1d;
+}
+
+.error {
+  font-size: 14px;
+  color: #8f1d1d;
+}
+
+.note {
+  font-size: 14px;
+  color: var(--mute);
+}
+
+/* Moved off the screen instead of display: none, which some bots look for. */
+.trap {
+  position: absolute;
+  left: -9999px;
+}
+
+.send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+
+.send button {
+  cursor: pointer;
+}
+
+.send button[disabled] {
+  opacity: 0.55;
+  cursor: wait;
+}

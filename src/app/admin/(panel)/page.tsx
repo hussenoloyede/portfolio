@@ -1,9 +1,9 @@
 // The admin's first page: one card per kind of content, with a count.
 
 import Link from "next/link";
-import { count } from "drizzle-orm";
+import { count, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
-import { achievements, certifications, projects, skills, timeline } from "@/db/schema";
+import { achievements, certifications, messages, projects, skills, timeline } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin";
 
 export default async function AdminHome() {
@@ -17,7 +17,10 @@ export default async function AdminHome() {
     }),
   );
 
+  const [unread] = await db.select({ value: count() }).from(messages).where(isNull(messages.readAt));
+
   const cards = [
+    { href: "/admin/messages", label: "Unread messages", count: unread.value, note: "Sent through the contact form" },
     { href: "/admin/profile", label: "Profile and bio", count: null, note: "Name, role, bio, links, résumé, photo, ID card" },
     { href: "/admin/skills", label: "Skills", count: skillCount, note: "The tiles in the Stack table" },
     { href: "/admin/projects", label: "Projects", count: projectCount, note: "Tech stack, links and screenshots" },
