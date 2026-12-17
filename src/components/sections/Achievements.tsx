@@ -22,7 +22,7 @@ export function Achievements({ achievements }: { achievements: Achievement[] }) 
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={achievement.imageUrl} alt={achievement.label} className="aspect-[16/9] w-full object-cover" />
                 )}
-                <div className="flex flex-1 items-end justify-between gap-6 p-7">
+                <div className="flex flex-1 items-start justify-between gap-6 p-7">
                   <div>
                     <p className="text-xl font-bold">{achievement.label}</p>
                     <p className="tag mt-2">{achievement.caption}</p>
